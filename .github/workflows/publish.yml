@@ -1,0 +1,79 @@
+name: Publish tested Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag with a draft release
+        required: true
+        type: string
+      windows_run:
+        description: Successful Windows portable workflow run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      WINDOWS_RUN: ${{ inputs.windows_run }}
+    steps:
+      - name: Validate release and test run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$WINDOWS_RUN" =~ ^[0-9]+$ ]]
+          git_commit=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$RELEASE_TAG" --jq .sha)
+          gh run view "$WINDOWS_RUN" --repo "$GITHUB_REPOSITORY" --json name,conclusion,headSha |
+            jq -e --arg sha "$git_commit" '.name == "Windows portable" and .conclusion == "success" and .headSha == $sha'
+          [[ $(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: PicsViewer-Windows-x64
+          run-id: ${{ inputs.windows_run }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify the tested archive
+        run: |
+          version=${RELEASE_TAG#v}
+          archive="PicsViewer-$version-win-x64.zip"
+          cd dist
+          sha256sum --strict -c "$archive.sha256"
+          unzip -tq "$archive"
+          unzip -p "$archive" PicsViewer/resources/app/build-info.json |
+            jq -e --arg version "$version" --arg sha "$(git rev-parse HEAD)" \
+              '.version == $version and .revision == $sha and .sourceModified == false and .platform == "win32" and .arch == "x64"'
+      - name: Reproduce the standards audit
+        run: |
+          standards="$RUNNER_TEMP/picsviewer-standards"
+          audit="$RUNNER_TEMP/PicsViewer-${RELEASE_TAG#v}-sw-standardy.html"
+          git init -q "$standards"
+          git -C "$standards" fetch -q --depth 1 https://github.com/OndrejKaplan-DRM/STANDARDS.git 8cc191b9422a7bd9b4db60f112bba3079fde017c
+          git -C "$standards" checkout -q --detach FETCH_HEAD
+          python3 "$standards/scripts/std.py" check . --ratchet --eslint
+          cp .std/out/report.html "$audit"
+      - name: Publish the draft with the tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${RELEASE_TAG#v}
+          archive="dist/PicsViewer-$version-win-x64.zip"
+          audit="$RUNNER_TEMP/PicsViewer-$version-sw-standardy.html"
+          [[ $(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft) == true ]]
+          gh release upload "$RELEASE_TAG" --clobber "$archive" "$archive.sha256" "$audit"
+          gh release edit "$RELEASE_TAG" --draft=false --latest
