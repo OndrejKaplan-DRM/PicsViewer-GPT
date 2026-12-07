@@ -74,6 +74,25 @@ function prepare(image, frames, options, retainPixels) {
   return image.write(format, data => ({ bytes: Uint8Array.from(data), info }));
 }
 
+function bmpContainer(bytes) {
+  if (bytes.length < 12 || (bytes[0] === 0x42 && bytes[1] === 0x4d)) return bytes;
+  const dib = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const headerSize = dib.readUInt32LE(0);
+  if (![12, 40, 52, 56, 108, 124].includes(headerSize) || dib.length < headerSize) return bytes;
+  const core = headerSize === 12;
+  const bits = dib.readUInt16LE(core ? 10 : 14);
+  const colors = (core ? 0 : dib.readUInt32LE(32)) || (bits <= 8 ? 2 ** bits : 0);
+  const compression = core ? 0 : dib.readUInt32LE(16);
+  const maskBytes = headerSize === 40 && [3, 6].includes(compression) ? (compression === 6 ? 16 : 12) : 0;
+  const pixelOffset = headerSize + maskBytes + colors * (core ? 3 : 4);
+  if (pixelOffset >= dib.length) return bytes;
+  const header = Buffer.alloc(14);
+  header.write('BM');
+  header.writeUInt32LE(header.length + dib.length, 2);
+  header.writeUInt32LE(header.length + pixelOffset, 10);
+  return Buffer.concat([header, dib]);
+}
+
 function decode(bytes, format, options, retainPixels) {
   if (format === MagickFormat.Ico || format === MagickFormat.Cur) {
     return ImageMagick.readCollection(bytes, new MagickReadSettings({ format }), images => {
@@ -85,7 +104,8 @@ function decode(bytes, format, options, retainPixels) {
     });
   }
   const settings = new MagickReadSettings({ format, frameIndex: 0, frameCount: 1 });
-  return ImageMagick.read(bytes, settings, image => prepare(image, 1, options, retainPixels));
+  const input = format === MagickFormat.Bmp ? bmpContainer(bytes) : bytes;
+  return ImageMagick.read(input, settings, image => prepare(image, 1, options, retainPixels));
 }
 
 function encode(bytes, format, options) {

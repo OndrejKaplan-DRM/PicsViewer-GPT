@@ -22,7 +22,7 @@ const nativeImages = new Set([
 
 export const extraDecoders = Object.freeze({
   '3fr': '3FR', arw: 'ARW', bmp: 'BMP', cr2: 'CR2', cr3: 'CR3', crw: 'CRW', cur: 'CUR',
-  dcm: 'DCM', dcr: 'DCR', dds: 'DDS', dib: 'DIB', dng: 'DNG', erf: 'ERF', exr: 'EXR',
+  dcm: 'DCM', dcr: 'DCR', dds: 'DDS', dib: 'BMP', dng: 'DNG', erf: 'ERF', exr: 'EXR',
   fff: 'FFF', fit: 'FITS', fits: 'FITS', hdr: 'HDR', heic: 'HEIC', heif: 'HEIF', ico: 'ICO',
   j2c: 'J2C', j2k: 'J2K', jp2: 'JP2', jpc: 'JPC', jpf: 'JP2', jpx: 'JP2', jxl: 'JXL',
   k25: 'K25', kdc: 'KDC', mef: 'MEF', mpo: 'MPO', mrw: 'MRW', nef: 'NEF', nrw: 'NRW',

@@ -137,9 +137,10 @@ function refinePreview(scale) {
   const view = viewport.current();
   if (enhanced || view?.entry.kind !== 'image') return;
   const info = view.result.info;
-  if (!info?.previewWidth || !info.previewHeight ||
-    (info.width * scale <= info.previewWidth * 1.05 && info.height * scale <= info.previewHeight * 1.05) ||
-    (info.width === info.previewWidth && info.height === info.previewHeight)) return;
+  if (!info?.previewWidth || !info.previewHeight) return;
+  const enlargedBeyondPreview = scale < 1 &&
+    (info.width * scale > info.previewWidth * 1.05 || info.height * scale > info.previewHeight * 1.05);
+  if (!(scale >= 1 && viewport.mode() !== 'fit') && !enlargedBeyondPreview) return;
   enhanced = true;
   const revision = generation;
   void cache.get(view.entry, { ...previewOptions, full: true }).then(async (larger) => {

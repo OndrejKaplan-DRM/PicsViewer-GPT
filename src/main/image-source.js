@@ -11,6 +11,10 @@ import { rasterJob } from './raster-bridge.js';
 
 const MAX_SVG_BYTES = 8 * 1024 * 1024;
 const unzipSvg = promisify(gunzip);
+const bufferedFormats = new Set(['gif', 'webp']);
+
+// Keep libvips' memory cache without retaining open files in the portable browser.
+sharp.cache({ files: 0 });
 
 export function sharpImage(input, options = {}) {
   return sharp(input, { limitInputPixels: MAX_PIXELS, failOn: 'error', ...options });
@@ -24,6 +28,13 @@ async function svgSource(source, compressed) {
   return compressed ? unzipSvg(bytes, { maxOutputLength: MAX_SVG_BYTES }) : bytes;
 }
 
+function nativeSource(original, extension) {
+  if (extension === 'svg' || extension === 'svgz') return svgSource(original, extension === 'svgz');
+  // The animation loaders can keep a file-backed source mapped after rendering on Windows.
+  if (typeof original === 'string' && bufferedFormats.has(extension)) return readFile(original);
+  return original;
+}
+
 export async function pictureSource(entry, options = {}, retainPixels = false) {
   const name = entry?.member ?? entry?.path;
   if (typeof name !== 'string' || fileKind(name) !== 'image') throw new Error('Vyberte obrázek.');
@@ -34,9 +45,9 @@ export async function pictureSource(entry, options = {}, retainPixels = false) {
     const decoded = await rasterJob({ operation: 'decode', source: original, format: alternate, options, retainPixels });
     return { input: Buffer.from(decoded.bytes.buffer), original, info: decoded.info, alternate: true };
   }
-  const input = (extension === 'svg' || extension === 'svgz') ? await svgSource(original, extension === 'svgz') : original;
+  const input = await nativeSource(original, extension);
   const meta = await sharpImage(input).metadata();
   const info = nativeImageInfo(meta);
   ensurePixels(info.width, info.height);
-  return { input, original, info, alternate: false, meta };
+  return { input, original: input, info, alternate: false, meta };
 }

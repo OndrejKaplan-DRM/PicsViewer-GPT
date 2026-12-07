@@ -1,6 +1,6 @@
 // Exercise actual ZIP indexing, image previews, transforms and collision-safe export.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -79,6 +79,11 @@ test('all encoders produce readable media and keep aspect ratio through crop, 90
   const icon = await exportImage(source, path.join(folder, 'velký.ico'), { format: 'ico' });
   assert.equal(icon.width, 256);
   assert.equal(icon.height, 85);
+  const dib = path.join(folder, 'bitmapa.dib');
+  const bitmap = await readFile(path.join(folder, 'výstup.bmp'));
+  await writeFile(dib, bitmap.subarray(14));
+  const dibPreview = await imagePreview({ path: dib });
+  assert.deepEqual([dibPreview.info.width, dibPreview.info.height], [30, 25]);
 });
 
 test('preserves selected PNG bit depth and honors EXIF orientation before cropping', async t => {
@@ -113,18 +118,22 @@ test('animates GIF and WebP in the viewer while keeping thumbnails and exports s
   }
   for (const format of ['gif', 'webp']) {
     const source = entry(folder, `animace.${format}`);
-    await sharp(raw, { raw: { width, height: height * 2, channels: 4, pageHeight: height } })
-      [format]({ delay: [100, 150] }).toFile(source.path);
+    const bytes = await sharp(raw, { raw: { width, height: height * 2, channels: 4, pageHeight: height } })
+      [format]({ delay: [100, 150] }).toBuffer();
+    await writeFile(source.path, bytes);
     const preview = await imagePreview(source);
     assert.equal(preview.info.animated, true, format);
     assert.equal(preview.info.frames, 2, format);
     assert.equal(preview.info.previewHeight, height, format);
     const previewMeta = await sharp(preview.bytes).metadata();
     assert.equal(previewMeta.pages, 2, format);
-    const thumbnail = await imagePreview(source, { metadata: false });
+    const renamed = entry(folder, `přejmenovaná.${format}`);
+    await rename(source.path, renamed.path);
+    const thumbnail = await imagePreview(renamed, { metadata: false });
     assert.equal(thumbnail.info.animated, false, format);
-    const exported = await exportImage(source, path.join(folder, `kopie-${format}.webp`));
-    assert.equal((await sharp(exported.path).metadata()).pages ?? 1, 1, format);
+    const exported = await exportImage(renamed, path.join(folder, `kopie-${format}.webp`));
+    await unlink(renamed.path);
+    assert.equal((await sharp(await readFile(exported.path)).metadata()).pages ?? 1, 1, format);
   }
 });
 

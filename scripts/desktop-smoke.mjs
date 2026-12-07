@@ -70,6 +70,12 @@ async function indexAndKeyboard(page) {
   await page.waitForFunction(() => document.querySelector('#preview-title').textContent === 'fotka1.png');
   await page.keyboard.press('End');
   await page.waitForFunction(() => document.querySelector('#preview-title').textContent === 'snímky.zip');
+  await page.locator('#view-menu').click();
+  await page.locator('#view-mode').click();
+  await page.waitForFunction(() => [...document.querySelectorAll('#file-list .tile img')].some((image) => image.naturalWidth > 0));
+  await page.locator('#view-menu').click();
+  await page.locator('#view-mode').click();
+  assert.equal(await page.locator('#file-list .tile').count(), 0);
 }
 
 async function documentsAndArchive(page) {

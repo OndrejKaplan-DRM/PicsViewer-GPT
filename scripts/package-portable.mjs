@@ -100,9 +100,10 @@ async function stageApplication(stage, electron, buildInfo) {
   await mkdir(join(appDir, 'docs'));
   await copyFile(join(root, 'docs', 'OVLADANI.md'), join(appDir, 'docs', 'OVLADANI.md'));
   await copyFile(join(root, 'docs', 'PORTABLE.md'), join(runtime, 'README.md'));
-  for (const name of ['CHANGELOG.md', 'credits.json', 'LICENSE', 'LICENSE.md', 'THIRD-PARTY-NOTICES.md']) {
+  for (const name of ['CHANGELOG.md', 'credits.json', 'THIRD-PARTY-NOTICES.md']) {
     if (await exists(join(root, name))) await copyFile(join(root, name), join(runtime, name));
   }
+  await copyFile(join(root, 'LICENSE'), join(runtime, 'LICENSE.PICSVIEWER.txt'));
   await writeFile(join(appDir, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);
   installWindowsPackages(appDir);
   await rm(join(appDir, 'node_modules', '.bin'), { recursive: true, force: true });
