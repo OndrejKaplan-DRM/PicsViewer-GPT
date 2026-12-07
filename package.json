@@ -1,0 +1,31 @@
+{
+  "name": "picsviewer",
+  "version": "1.0.0",
+  "private": true,
+  "productName": "PicsViewer",
+  "description": "Přenosný prohlížeč obrázků a dokumentů",
+  "main": "src/main/index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "test:desktop": "node scripts/desktop-smoke.mjs",
+    "build": "node scripts/package-portable.mjs"
+  },
+  "dependencies": {
+    "@imagemagick/magick-wasm": "0.0.46",
+    "@napi-rs/canvas": "1.2.1",
+    "exifreader": "4.57.0",
+    "pdfjs-dist": "6.5.438",
+    "saxes": "6.0.0",
+    "sharp": "0.35.6",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "playwright": "1.65.2"
+  }
+}

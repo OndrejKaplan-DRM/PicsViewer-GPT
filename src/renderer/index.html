@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src blob:; form-action 'none'">
+  <title>PicsViewer</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="operations.css">
+  <script type="module" src="browser.js"></script>
+</head>
+<body>
+  <header class="chrome">
+    <div class="toolbar" role="toolbar" aria-label="Hlavní panel">
+      <div class="wordmark" aria-label="PicsViewer"><span class="app-mark" aria-hidden="true"></span>PicsViewer</div>
+      <span class="separator" aria-hidden="true"></span>
+      <button id="open-folder" data-action="open-folder" title="Otevřít složku (Ctrl+Shift+O)"><span class="folder-mark" aria-hidden="true"></span><span>Složka</span></button>
+      <button id="open-file" data-action="open-file" title="Otevřít soubor (Ctrl+O)"><span class="line-icon" aria-hidden="true">▤</span><span>Soubor</span></button>
+      <details class="menu" id="favorite-menu">
+        <summary title="Oblíbené cesty (Ctrl+D)"><span class="line-icon star" aria-hidden="true">★</span><span>Oblíbené</span></summary>
+        <div class="menu-sheet" id="favorite-items">
+          <button data-action="toggle-favorite"><span id="favorite-toggle-label">Přidat tuto cestu</span><kbd>Ctrl+D</kbd></button>
+          <div class="menu-divider"></div>
+          <div id="favorite-paths"></div>
+        </div>
+      </details>
+      <span class="separator" aria-hidden="true"></span>
+      <button id="edit-image" data-action="edit" title="Úpravy obrázku (Ctrl+E)" disabled><span class="line-icon" aria-hidden="true">✎</span><span>Úpravy</span></button>
+      <button id="convert-batch" data-action="batch" title="Převod vybraných obrázků (Ctrl+B)" disabled><span class="line-icon" aria-hidden="true">⇄</span><span>Převod</span></button>
+      <button id="print-file" data-action="print" title="Tisk (Ctrl+P)" disabled><span class="line-icon" aria-hidden="true">▣</span><span>Tisk</span></button>
+      <span class="toolbar-fill"></span>
+      <details class="menu menu-right">
+        <summary id="view-menu" title="Uspořádání zobrazení"><span class="line-icon" aria-hidden="true">▥</span><span>Zobrazení</span></summary>
+        <div class="menu-sheet">
+          <button id="view-mode" data-action="view-mode">Náhledy v seznamu</button>
+          <button id="toggle-sidebar" data-action="sidebar" aria-pressed="true"><span>Seznam souborů</span><kbd>Ctrl+1</kbd></button>
+          <button id="toggle-inspector" data-action="inspector" aria-pressed="true"><span>Technické údaje</span><kbd>Ctrl+2</kbd></button>
+          <button data-action="sort-modified"><span>Řadit podle změny</span></button>
+          <div class="menu-divider"></div>
+          <button data-action="fullscreen"><span>Celá obrazovka</span><kbd>F11</kbd></button>
+        </div>
+      </details>
+      <details class="menu menu-right">
+        <summary title="Nastavení a nápověda"><span class="line-icon" aria-hidden="true">⚙</span><span>Program</span></summary>
+        <div class="menu-sheet">
+          <button data-action="settings"><span>Nastavení</span><kbd>F10</kbd></button>
+          <button data-action="help"><span>Klávesové zkratky</span><kbd>F1</kbd></button>
+          <button data-action="about">O aplikaci</button>
+          <div class="menu-divider"></div>
+          <button data-action="quit">Ukončit</button>
+        </div>
+      </details>
+    </div>
+    <div class="address-bar">
+      <div class="address-nav" aria-label="Historie složek">
+        <button id="back-folder" class="icon-button" data-action="back" title="Zpět (Alt+←)" aria-label="Zpět" disabled>‹</button>
+        <button id="forward-folder" class="icon-button" data-action="forward" title="Vpřed (Alt+→)" aria-label="Vpřed" disabled>›</button>
+        <button id="parent-folder" class="icon-button" data-action="parent" title="O složku výš (Alt+↑)" aria-label="O složku výš" disabled>↑</button>
+        <button id="reload-folder" class="icon-button" data-action="reload" title="Obnovit (F5)" aria-label="Obnovit" disabled>↻</button>
+      </div>
+      <form class="address-field" id="path-form">
+        <label for="path-input">Cesta</label>
+        <input id="path-input" type="text" spellcheck="false" autocomplete="off" placeholder="Zadejte cestu ke složce nebo souboru" title="Zadat cestu (Ctrl+L)">
+        <button type="submit" class="icon-button go-button" aria-label="Otevřít cestu" title="Otevřít cestu">↵</button>
+      </form>
+    </div>
+    <nav id="breadcrumbs" class="breadcrumbs" aria-label="Nadřazené složky" hidden></nav>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <section id="files-panel" class="files-panel" aria-label="Soubory">
+      <div class="pane-header"><h1>Soubory</h1><span class="pane-indicator" id="file-count"></span></div>
+      <div class="filter-field">
+        <label for="file-filter" class="visually-hidden">Filtrovat názvy</label>
+        <input id="file-filter" type="search" spellcheck="false" autocomplete="off" placeholder="Filtrovat názvy…">
+        <span aria-hidden="true">Ctrl+F</span>
+      </div>
+      <div id="columns" class="columns" role="group" aria-label="Řazení souborů">
+        <button data-sort="name">Název</button>
+        <button data-sort="kind">Typ</button>
+        <button data-sort="size">Velikost</button>
+      </div>
+      <div id="file-list" class="file-list" role="listbox" aria-label="Soubory ve složce" aria-multiselectable="true" tabindex="0">
+        <div id="file-list-space" class="file-list-space"></div>
+      </div>
+      <div id="list-empty" class="list-empty" hidden></div>
+    </section>
+    <div id="list-splitter" class="splitter" role="separator" tabindex="0" aria-label="Šířka seznamu" aria-orientation="vertical"></div>
+    <section class="view-panel" aria-label="Prohlížeč">
+      <div class="pane-header view-header">
+        <h2 id="preview-title">Náhled</h2>
+        <span class="viewer-buttons">
+          <button id="zoom-out" data-action="zoom-out" title="Zmenšit (−)" aria-label="Zmenšit" disabled>−</button>
+          <button id="zoom-toggle" data-action="zoom-toggle" title="Přizpůsobit / 100 % (mezerník)" disabled>Přizpůsobit</button>
+          <button id="zoom-in" data-action="zoom-in" title="Zvětšit (+)" aria-label="Zvětšit" disabled>+</button>
+        </span>
+      </div>
+      <div id="preview-stage" class="preview-stage" tabindex="0" aria-label="Plocha náhledu" data-background="graphite">
+        <div id="preview-frame" class="preview-frame" hidden>
+          <img id="preview-image" alt="" draggable="false">
+        </div>
+        <div class="preview-empty" id="preview-empty">
+          <span class="empty-art" aria-hidden="true"></span>
+          <strong id="empty-title">Otevřete složku nebo soubor</strong>
+          <span id="empty-detail">Podporovaný soubor sem můžete také přetáhnout.</span>
+          <button id="empty-open" data-action="open-folder">Vybrat složku</button>
+        </div>
+      </div>
+      <div class="view-strip">
+        <span id="preview-format"></span>
+        <span id="preview-dimensions"></span>
+        <span id="preview-position"></span>
+        <span id="preview-zoom"></span>
+      </div>
+    </section>
+    <div id="inspector-splitter" class="splitter" role="separator" tabindex="0" aria-label="Šířka panelu údajů" aria-orientation="vertical"></div>
+    <aside id="inspector" class="inspector" aria-label="Technické údaje">
+      <div class="pane-header"><h2>Technické údaje</h2><button class="pane-close" data-action="inspector" aria-label="Skrýt technické údaje" title="Skrýt (Ctrl+2)">×</button></div>
+      <div id="metadata" class="metadata">
+        <p>Vyberte soubor ze seznamu.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="status-bar">
+    <span id="status-message" role="status" aria-live="polite"></span>
+    <span class="status-cue"><kbd>F1</kbd> Zkratky</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "about": "Původní grafické rozhraní PicsViewer. Manifest uvádí přímo použité knihovny a jejich původ.",
+  "items": [
+    {
+      "path": "node:electron",
+      "what": "Desktopový runtime a tisk",
+      "author": "Electron contributors",
+      "license": "MIT",
+      "source": "https://github.com/electron/electron"
+    },
+    {
+      "path": "node:sharp",
+      "what": "Dekódování, úpravy a export obrázků",
+      "author": "Lovell Fuller a přispěvatelé",
+      "license": "Apache-2.0",
+      "source": "https://github.com/lovell/sharp"
+    },
+    {
+      "path": "node:@imagemagick/magick-wasm",
+      "what": "Zpracování dalších grafických formátů",
+      "author": "Dirk Lemstra a přispěvatelé ImageMagick",
+      "license": "Apache-2.0",
+      "source": "https://github.com/dlemstra/magick-wasm"
+    },
+    {
+      "path": "node:exifreader",
+      "what": "Čtení grafických metadat EXIF, IPTC a XMP",
+      "author": "Mattias Wallander a přispěvatelé",
+      "license": "MPL-2.0",
+      "source": "https://github.com/mattiasw/ExifReader"
+    },
+    {
+      "path": "node:yauzl",
+      "what": "Čtení ZIP archivů a kontejnerů Office",
+      "author": "Josh Wolfe a přispěvatelé",
+      "license": "MIT",
+      "source": "https://github.com/thejoshwolfe/yauzl"
+    },
+    {
+      "path": "node:pdfjs-dist",
+      "what": "Čtení PDF a vykreslení strany",
+      "author": "Mozilla a přispěvatelé PDF.js",
+      "license": "Apache-2.0",
+      "source": "https://github.com/mozilla/pdf.js"
+    },
+    {
+      "path": "node:@napi-rs/canvas",
+      "what": "Vykreslení PDF do plátna",
+      "author": "LongYinan a přispěvatelé",
+      "license": "MIT",
+      "source": "https://github.com/Brooooooklyn/canvas"
+    },
+    {
+      "path": "node:saxes",
+      "what": "Čtení XML v dokumentech Office",
+      "author": "Louis-Dominique Dubeau a přispěvatelé",
+      "license": "ISC",
+      "source": "https://github.com/lddubeau/saxes"
+    },
+    {
+      "path": "node:playwright",
+      "what": "Automatické ověření desktopového rozhraní ve vývoji",
+      "author": "Microsoft a přispěvatelé",
+      "license": "Apache-2.0",
+      "source": "https://github.com/microsoft/playwright"
+    }
+  ]
+}

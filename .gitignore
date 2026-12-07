@@ -1,0 +1,14 @@
+# std
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+__pycache__/
+
+# Přenosný balík, lokální data a výsledky testů
+/dist/
+/data/
+/test-results/
+/playwright-report/

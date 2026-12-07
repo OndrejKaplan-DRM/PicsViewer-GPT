@@ -1,0 +1,15 @@
+{
+  "lastLocation": { "type": "location", "default": null },
+  "favorites": { "type": "favorites", "default": [], "max": 32 },
+  "pageStep": { "type": "integer", "default": 50, "min": 1, "max": 500 },
+  "showInspector": { "type": "boolean", "default": true },
+  "showSidebar": { "type": "boolean", "default": true },
+  "view": { "type": "enum", "default": "details", "values": ["details", "thumbnails"] },
+  "sortKey": { "type": "enum", "default": "name", "values": ["name", "kind", "size", "modified"] },
+  "sortDirection": { "type": "enum", "default": "asc", "values": ["asc", "desc"] },
+  "background": { "type": "enum", "default": "graphite", "values": ["graphite", "light", "checker"] },
+  "listWidth": { "type": "integer", "default": 310, "min": 160, "max": 760 },
+  "inspectorWidth": { "type": "integer", "default": 285, "min": 160, "max": 760 },
+  "zoomMode": { "type": "enum", "default": "fit", "values": ["fit", "actual"] },
+  "window": { "type": "window", "default": null }
+}

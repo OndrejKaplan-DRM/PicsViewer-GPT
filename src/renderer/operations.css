@@ -1,0 +1,120 @@
+/* Dialogy nástrojů, dávky a nastavení. */
+.operation-dialog {
+  color: var(--ink);
+  background: var(--surface);
+  width: min(94vw, 35rem);
+  max-height: 92vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 3px);
+  padding: 0;
+  box-shadow: 0 12px 40px var(--shadow, #13223733);
+}
+.operation-dialog.operation-wide { width: min(94vw, 50rem); }
+.operation-dialog::backdrop { background: #17233873; }
+.operation-dialog [hidden] { display: none; }
+.operation-form { display: flex; flex-direction: column; min-height: 0; max-height: 92vh; }
+.operation-form h2 {
+  margin: 0;
+  flex: none;
+  padding: .65rem .85rem;
+  color: white;
+  background: var(--accent);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.operation-body { padding: .8rem; overflow: auto; }
+.operation-body p { margin: 0 0 .65rem; }
+.operation-file { font-weight: 650; overflow-wrap: anywhere; }
+.operation-fields, .operation-crop {
+  display: grid;
+  gap: .55rem .85rem;
+  align-content: start;
+  margin: 0 0 .6rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 3px);
+  padding: .55rem .65rem .65rem;
+  background: var(--panel);
+}
+.operation-fields legend, .operation-crop legend { padding: 0 .25rem; font-weight: 650; }
+.operation-fields label, .operation-crop-fields label { display: grid; gap: .2rem; min-width: 0; }
+.operation-dialog .operation-check { display: flex; align-items: center; gap: .45rem; }
+.operation-body > .operation-check { padding: .2rem 0 .55rem; }
+.operation-dialog input[type='checkbox'], .operation-dialog input[type='radio'] { margin: 0; }
+.operation-dialog input[type='number'], .operation-dialog select {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 3px);
+  padding: .35rem .45rem;
+  font: inherit;
+}
+.operation-dialog input:focus-visible, .operation-dialog select:focus-visible, .operation-dialog button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.operation-edit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.operation-edit-grid .operation-fields { margin: 0; }
+.operation-body .operation-frame-note { margin: .65rem 0 0; }
+.operation-buttons {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem .8rem;
+  border-top: 1px solid var(--line);
+}
+.operation-dialog button {
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 3px);
+  padding: .35rem .7rem;
+}
+.operation-dialog button:hover:enabled { background: var(--active); }
+.operation-dialog button:disabled { opacity: .6; cursor: default; }
+.operation-dialog .operation-action {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+.operation-dialog .operation-action:hover:enabled { filter: brightness(1.13); background: var(--accent); }
+.operation-feedback { flex: none; margin: 0; padding: .5rem .8rem; background: var(--active); overflow-wrap: anywhere; }
+.operation-error { color: #861b16; background: #ffedea; }
+.operation-note, .operation-frame-note { color: var(--muted); }
+.operation-crop-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.crop-preview { display: grid; place-items: center; min-height: 3rem; padding: .45rem; background: #273446; }
+.crop-image-wrap { position: relative; overflow: hidden; max-width: 100%; }
+.crop-image { display: block; max-width: 100%; max-height: 38vh; height: auto; cursor: crosshair; touch-action: none; user-select: none; }
+.crop-frame { position: absolute; box-sizing: border-box; border: 1px dashed white; box-shadow: 0 0 0 2500px #0007, 0 0 0 1px #000; pointer-events: none; }
+.batch-progress { width: 100%; }
+.batch-errors { max-height: 12rem; overflow: auto; margin: .4rem 0; padding-left: 1.4rem; overflow-wrap: anywhere; }
+.print-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.print-paper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: .5rem auto .2rem;
+  padding: .75rem;
+  box-sizing: border-box;
+  width: min(52%, 10rem);
+  aspect-ratio: 1 / 1.414;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 8px var(--shadow);
+}
+.print-paper.print-landscape { width: min(72%, 14.14rem); aspect-ratio: 1.414 / 1; }
+.print-paper img { width: 100%; height: 100%; object-fit: contain; }
+.shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: .45rem .85rem; margin: 0; align-items: start; }
+.shortcut-list dd { margin: 0; }
+.shortcut-list kbd { display: inline-block; padding: .05rem .3rem; border: 1px solid var(--line); border-radius: 2px; background: var(--panel); }
+@media (max-width: 630px) {
+  .operation-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operation-edit-grid .operation-fields:last-child { grid-column: 1 / -1; }
+}
