@@ -120,7 +120,8 @@ async function build() {
   }
   await access(join(root, manifest.main));
   await mkdir(cache, { recursive: true });
-  const stage = await mkdtemp(join(dist, '.package-'));
+  await mkdir(dist, { recursive: true });
+  const stage = await mkdtemp(join(cache, '.package-'));
   try {
     const electron = await electronArchive(electronVersion, stage);
     const revision = git(['rev-parse', 'HEAD']);
